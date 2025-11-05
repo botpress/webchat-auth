@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Inject</title>
+        <script src="https://cdn.botpress.cloud/webchat/v3.3/inject.js"></script>
+    </head>
+
+    <body>
+        <div id="root"></div>
+        <h1>Frontend</h1>
+
+        <h3 id="username-text"></h3>
+        <input
+            type="text"
+            id="username-input"
+            placeholder="Enter your username"
+        />
+
+        <script>
+            const usernameInput = document.getElementById("username-input");
+
+            usernameInput.addEventListener("change", async (e) => {
+                const username = e.target.value;
+                console.log(username);
+
+                const user = await fetch(
+                    `http://localhost:3000/users/${username}`,
+                ).then((res) => res.json());
+
+                console.log(user);
+
+                if (username) {
+                    window.botpress.init({
+                        botId: "your-bot-id",
+                        user: {
+                            id: user.id,
+                            userKey: user.key,
+                        },
+                        configuration: {},
+                        clientId: "your-client-id",
+                    });
+
+                    const usernameText =
+                        document.getElementById("username-text");
+                    usernameText.innerHTML = `Hello ${username}`;
+                    usernameInput.style.display = "none";
+                }
+            });
+        </script>
+    </body>
+</html>
